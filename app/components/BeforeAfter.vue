@@ -179,6 +179,8 @@ canvas, .shot {
   font-size: 0.8rem;
 }
 
+/* A fotó teteje világos (műhelyfal, lámpák), ezért a felirat sötét alapot
+   kap — enélkül világos szöveg állna világos háttéren, és eltűnne. */
 .ba-lab {
   position: absolute;
   top: 14px;
@@ -186,10 +188,16 @@ canvas, .shot {
   font-size: 0.64rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(214, 235, 244, 0.6);
+  color: var(--spec);
+  background: rgba(7, 9, 12, 0.72);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(214, 235, 244, 0.22);
+  border-radius: 2px;
+  padding: 5px 10px;
+  line-height: 1;
 }
-.ba-lab.l { left: 16px; }
-.ba-lab.r { right: 16px; }
+.ba-lab.l { left: 14px; }
+.ba-lab.r { right: 14px; }
 
 .ba-cap {
   margin-top: 12px;
@@ -209,7 +217,7 @@ canvas, .shot {
 
 @media (max-width: 620px) {
   .ba-frame { aspect-ratio: 4 / 3; }
-  .ba-lab { font-size: 0.6rem; top: 12px; }
+  .ba-lab { font-size: 0.58rem; top: 12px; padding: 4px 8px; letter-spacing: 0.16em; }
   .ba-cap { gap: 4px 14px; font-size: 0.78rem; }
 }
 @media (max-width: 380px) {
