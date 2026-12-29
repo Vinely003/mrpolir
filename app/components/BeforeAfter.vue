@@ -118,6 +118,7 @@ onMounted(() => {
       <span class="mono">{{ work.job }}</span>
       <span class="mono">{{ work.hours }}</span>
     </p>
+    <p v-if="work.note" class="ba-note">{{ work.note }}</p>
   </div>
 </template>
 
@@ -195,6 +196,13 @@ canvas, .shot {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 18px;
+}
+
+.ba-note {
+  margin-top: 10px;
+  font-size: 0.92rem;
+  color: var(--ink-2);
+  max-width: 58ch;
 }
 
 @media (max-width: 620px) {

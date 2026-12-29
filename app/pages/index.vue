@@ -44,7 +44,10 @@ useSchemaOrg([
           <a class="btn btn-ghost" href="#munkaink">Megnézem a munkát</a>
         </div>
 
-        <HeroPanel caption="Metál fekete · 2 lépcsős korrekció után" />
+        <HeroPanel
+          photo="/img/munkak/golf4-hero.jpg"
+          caption="Polírozás és kerámia bevonat után"
+        />
       </div>
     </section>
 
@@ -55,7 +58,7 @@ useSchemaOrg([
         <div class="shead">
           <div><p class="eyebrow">Szolgáltatások</p></div>
           <div>
-            <h2>Amit a lakkal<br>és a belsővel csinálunk</h2>
+            <h2>Polírozástól<br>a lámpabúráig</h2>
             <p class="lead">
               A legtöbb autón nem egy dolog hiányzik, hanem sorrend. Először helyreállítjuk a
               lakkot, utána védjük le — fordítva csak a hibát konzerválnánk. A parti nyarak
@@ -74,9 +77,9 @@ useSchemaOrg([
           <div>
             <h2>A különbséget<br>a fény mutatja meg</h2>
             <p class="lead">
-              Mosás után minden autó szép. A swirl-karcok csak erős, pontszerű fényben
-              látszanak — ezért dolgozunk végig fényvizsgáló lámpával, és ezért fotózunk
-              előtte-utána ugyanabból a szögből. Húzza el a csúszkát.
+              Mosás után minden autó szép. Ami számít, az a részlet, amit a legtöbben
+              meg sem néznek — ezért dolgozunk végig fényvizsgáló lámpával, és ezért
+              fotózunk előtte-utána ugyanabból a szögből. Húzza el a csúszkát.
             </p>
           </div>
         </div>
@@ -84,9 +87,10 @@ useSchemaOrg([
         <BeforeAfter :work="work" />
 
         <GlossChart
-          :before="work.glossBefore"
-          :after="work.glossAfter"
-          caption="Fénymérő, 60°-os szög · motorháztető középen, 5 mérés átlaga"
+          v-if="work.glossBefore && work.glossAfter"
+          :before="Number(work.glossBefore)"
+          :after="Number(work.glossAfter)"
+          caption="Fénymérő, 60°-os szög · 5 mérés átlaga"
         />
       </div>
     </section>

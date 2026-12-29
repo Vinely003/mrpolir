@@ -22,49 +22,57 @@ export const NAV = [
   { href: '#kapcsolat', label: 'Kapcsolat' },
 ]
 
+// FIGYELEM: ezek állítások a műhelyről, nem mért adatok. Mielőtt élesben megy,
+// nézd át, hogy mindegyiket vállalni tudod-e.
 export const PROOF = [
-  { value: 22, prefix: '+', suffix: ' GU', label: 'Átlagos fényesség-növekedés korrekció után' },
-  { value: 100, suffix: '%', label: 'Rétegvastagság-mérés minden panelen, munka előtt' },
-  { value: 5, suffix: ' év', label: 'Garancia a kétrétegű kerámia bevonatra' },
   { static: '1 autó', label: 'Egyszerre, egy műhelyben. Nincs futószalag.' },
+  { static: 'Kézi mosás', label: 'Két vödörrel. Kefe és kényszermosó soha.' },
+  { static: 'Mérés', label: 'Lakkvastagság panelenként, mielőtt gép hozzáérne' },
+  { static: 'Ingyenes', label: 'Felmérés és írásos ajánlat, körülbelül 20 perc' },
 ]
 
 export const SERVICES = [
   {
     tag: 'LAKK',
-    title: 'Korrekciós polírozás',
-    body: 'Egy-, két- vagy háromlépcsős csiszolás és polírozás. Tesztfolttal kezdünk, és panelenként mérünk, hogy tudjuk, mennyi lakkal gazdálkodhatunk.',
-    spec: 'tipikus elvétel 2–4 µm · 72 → 94 GU',
+    title: 'Polírozás',
+    body: 'A fakult, swirl-karcos lakk helyreállítása. Tesztfolttal kezdünk, és panelenként mérünk, hogy tudjuk, mennyi lakkal gazdálkodhatunk. Egy-, két- vagy háromlépcsős, az autó állapotától függően.',
+    spec: 'tipikus elvétel 2–4 µm · 1–3 lépcső',
+  },
+  {
+    tag: 'LAKK',
+    title: 'Csiszolás',
+    body: 'Amit a polír már nem visz ki: mélyebb karcok, narancshéj, festékfutás. Nedves csiszolás finom szemcsével, utána teljes polírozási sor. Csak ott, ahol a lakkvastagság engedi.',
+    spec: 'P2000–P3000 · méréssel, panelenként',
   },
   {
     tag: 'VÉDELEM',
     title: 'Kerámia bevonat',
-    body: 'Kétrétegű, szilícium-dioxid alapú bevonat, kötött műhelyhőmérsékleten. 24 óra száradás, utána átadás.',
-    spec: '2–5 év · peremszög 110°+ · évente ellenőrzés',
+    body: 'Kétrétegű, szilícium-dioxid alapú bevonat, kötött műhelyhőmérsékleten. Csak helyreállított lakkra megy fel — amit nem polírozunk ki előtte, azt évekre lezárná.',
+    spec: '2–5 év · 24 óra kötés · évente ellenőrzés',
   },
   {
-    tag: 'LAKK',
-    title: 'Új autó átvételi csomag',
-    body: 'A szalonból kijövő autó sem hibátlan: szállítási karcok, kereskedői mosás nyomai. Olcsóbb most rendbe tenni, mint három év múlva.',
-    spec: '1 nap · enyhe korrekció + bevonat',
+    tag: 'KÜLSŐ',
+    title: 'Külső takarítás',
+    body: 'Kétvödrös kézi mosás pH-semleges samponnal, vas- és kátrányoldó, felnik, küszöbök, kilincsmélyedések, üveg. Kefe és kényszermosó soha.',
+    spec: 'kézi mosás · agyagozás külön kérhető',
   },
   {
     tag: 'BELSŐ',
-    title: 'Belső kozmetika',
-    body: 'Kárpit extrakciós tisztítása, bőrápolás pH-helyes szerrel, műanyagok matt visszaállítása — zsíros fényezés nélkül.',
+    title: 'Belső takarítás',
+    body: 'Kárpit extrakciós tisztítása, bőrápolás pH-helyes szerrel, műanyagok matt visszaállítása zsíros fényezés nélkül. Ózonos szagtalanítás külön kérhető.',
     spec: 'bőr pH 5,5 · szövet extrakció · 3–6 óra',
   },
   {
-    tag: 'ÜVEG',
-    title: 'Fényszóró-felújítás',
-    body: 'A sárgult polikarbonát lecsiszolása és új UV-lakk réteg. Nem polírozás: az fél év múlva visszasárgul.',
-    spec: 'pár · UV-lakk · 2 év garancia',
+    tag: 'TELJES',
+    title: 'Detailing',
+    body: 'Amikor az autó egyben kap mindent: kívül-belül végigmegyünk rajta, motortér és a motorháztető belső oldala is. Több nap, egyetlen autóra.',
+    spec: 'külső + belső + motortér · 2–4 nap',
   },
   {
-    tag: 'BELSŐ',
-    title: 'Ózonos szagtalanítás',
-    body: 'Dohány-, állat- és penészszag ellen, a klímarendszer átjáratásával együtt. Szezon után a leggyakoribb munka: nedves fürdőruha és homok a kárpitban.',
-    spec: '60 perc kezelés · klímarendszerrel',
+    tag: 'LÁMPA',
+    title: 'Matt lámpabúra felújítás',
+    body: 'A sárgult, mattá vált polikarbonát lecsiszolása és új UV-lakk réteg. Nem polírozás: az fél év múlva visszamattul, mert a gyári UV-réteg hiányzik.',
+    spec: 'pár · csiszolás + UV-lakk · 2 év',
   },
 ]
 
@@ -173,26 +181,30 @@ export const FAQ = [
 ]
 
 /**
- * Referenciamunkák. A `before` / `after` mezőbe a public/img/munkak/ mappába
- * másolt fájl útvonala kerül. Amíg üres, a komponens canvas-renderrel jelenít
- * meg egy lakkfelületet, hogy az oldal fotók nélkül se nézzen ki hiányosnak.
+ * Referenciamunkák.
+ *
+ * A `glossBefore` / `glossAfter` csak akkor töltendő ki, ha tényleg volt
+ * fénymérés — a diagram enélkül nem jelenik meg. Kitalált számot ne írj bele:
+ * az oldal többi része azon áll vagy bukik, hogy a mérésnek hisznek.
  */
 export interface WorkItem {
   car: string
   job: string
   hours: string
-  glossBefore: number
-  glossAfter: number
-  before?: string
-  after?: string
+  before: string
+  after: string
+  note?: string
+  glossBefore?: number
+  glossAfter?: number
 }
 
 export const WORKS: WorkItem[] = [
   {
-    car: 'BMW 520d · Carbonschwarz',
-    job: '2 lépcsős korrekció',
-    hours: '11 munkaóra',
-    glossBefore: 72,
-    glossAfter: 94,
+    car: 'Teszt felvétel',
+    job: 'Motorháztető belső oldala, kézi tisztítás',
+    hours: 'detailing közben',
+    before: '/img/munkak/motorter-elotte.jpg',
+    after: '/img/munkak/motorter-utana.jpg',
+    note: 'Ide a legtöbben rá sem néznek. Pedig a motorháztető belső oldalán gyűlik meg az útkosz és a zsír, és ez az, ami minden nyitásnál visszaszennyezi a motorteret.',
   },
 ]

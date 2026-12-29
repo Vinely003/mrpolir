@@ -47,15 +47,17 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
 
 <template>
   <div class="frame stage">
-    <NuxtImg
-      v-if="photo"
-      :src="photo"
-      :alt="caption"
-      sizes="100vw lg:1180px"
-      format="avif"
-      preload
-      class="shot"
-    />
+    <template v-if="photo">
+      <NuxtImg
+        :src="photo"
+        :alt="caption"
+        sizes="100vw lg:1180px"
+        format="avif"
+        preload
+        class="shot"
+      />
+      <span class="sweep" aria-hidden="true" />
+    </template>
     <canvas
       v-else
       ref="cv"
@@ -71,8 +73,35 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
 canvas, .shot {
   display: block;
   width: 100%;
-  height: clamp(220px, 31vw, 360px);
+  height: clamp(240px, 36vw, 460px);
   object-fit: cover;
+}
+
+/* A fotó fölött ugyanaz a fény fut végig, mint az oldal többi részén —
+   a műhelylámpa tükröződése, nem általános csillogás. */
+.sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    102deg,
+    transparent 38%,
+    rgba(214, 235, 244, 0.1) 47%,
+    rgba(236, 250, 255, 0.16) 50%,
+    rgba(214, 235, 244, 0.1) 53%,
+    transparent 62%
+  );
+  transform: translateX(-120%);
+  animation: sweep 9s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+
+@keyframes sweep {
+  0% { transform: translateX(-120%); }
+  55%, 100% { transform: translateX(120%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep { animation: none; transform: translateX(0); opacity: 0.5; }
 }
 
 .stage-tag {
