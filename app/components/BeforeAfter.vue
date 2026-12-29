@@ -7,9 +7,133 @@ const frame = ref<HTMLElement | null>(null)
 const handle = ref<HTMLElement | null>(null)
 const cvBefore = ref<HTMLCanvasElement | null>(null)
 const cvAfter = ref<HTMLCanvasElement | null>(null)
+const wipe = ref<HTMLCanvasElement | null>(null)
+
 const pos = ref(46)
+const active = ref(false)
 let dragging = false
 
+const reduced = usePreferredReducedMotion()
+
+/* ---------- törlés-effekt ----------
+ * A csúszka éle úgy viselkedik, mint egy kendő: nedves fénysáv fut vele,
+ * mögötte rövid törlés-ívek és felvillanó szemcsék. Minden a húzás
+ * sebességéből táplálkozik, és magától elhal, ha megáll a kéz. */
+let wctx: CanvasRenderingContext2D | null = null
+let ww = 0
+let wh = 0
+let glow = 0
+let raf = 0
+let lastX: number | null = null
+
+interface Fleck { x: number; y: number; vx: number; vy: number; life: number; r: number }
+interface Streak { x: number; y: number; dir: number; rad: number; a0: number; life: number }
+let flecks: Fleck[] = []
+let streaks: Streak[] = []
+
+function fitWipe() {
+  if (!wipe.value) return
+  const f = fitCanvas(wipe.value)
+  wctx = f.ctx
+  ww = f.w
+  wh = f.h
+}
+
+function spawn(x: number, speed: number, dir: number) {
+  const n = Math.min(9, 1 + Math.round(speed * 0.5))
+  for (let i = 0; i < n; i++) {
+    flecks.push({
+      x: x + (Math.random() - 0.5) * 18,
+      y: Math.random() * wh,
+      vx: dir * (0.3 + Math.random() * 1.1),
+      vy: (Math.random() - 0.5) * 0.4,
+      life: 1,
+      r: Math.random() < 0.16 ? 2 : 1,
+    })
+  }
+  if (speed > 1.4 && Math.random() < 0.55) {
+    streaks.push({
+      x: x - dir * (8 + Math.random() * 22),
+      y: Math.random() * wh,
+      dir,
+      rad: 14 + Math.random() * 30,
+      a0: Math.random() * 6.283,
+      life: 1,
+    })
+  }
+  if (flecks.length > 240) flecks = flecks.slice(-240)
+  if (streaks.length > 22) streaks = streaks.slice(-22)
+}
+
+function renderWipe() {
+  if (!wctx) return
+  wctx.clearRect(0, 0, ww, wh)
+  const x = (pos.value / 100) * ww
+
+  if (glow > 0.005) {
+    wctx.save()
+    wctx.globalCompositeOperation = 'lighter'
+
+    // Nedves sáv a él körül — ez a „frissen letörölve" érzet.
+    const w = 30 + glow * 105
+    const g = wctx.createLinearGradient(x - w, 0, x + w * 0.4, 0)
+    g.addColorStop(0, 'rgba(150,200,225,0)')
+    g.addColorStop(0.6, `rgba(172,216,238,${0.085 * glow})`)
+    g.addColorStop(0.9, `rgba(226,246,255,${0.26 * glow})`)
+    g.addColorStop(1, 'rgba(226,246,255,0)')
+    wctx.fillStyle = g
+    wctx.fillRect(x - w, 0, w * 1.4, wh)
+    wctx.restore()
+  }
+
+  // Törlés-ívek: a kendő nyoma, ami azonnal el is tűnik.
+  wctx.save()
+  wctx.globalCompositeOperation = 'lighter'
+  wctx.lineWidth = 1.2
+  streaks = streaks.filter(s => s.life > 0.02)
+  for (const s of streaks) {
+    s.life *= 0.9
+    s.x += s.dir * 1.3
+    wctx.strokeStyle = `rgba(206,232,246,${0.4 * s.life})`
+    wctx.beginPath()
+    wctx.arc(s.x, s.y, s.rad, s.a0, s.a0 + 1.5)
+    wctx.stroke()
+  }
+  wctx.restore()
+
+  // Szemcsék: a fényben felvillanó metálpor.
+  wctx.save()
+  wctx.globalCompositeOperation = 'lighter'
+  flecks = flecks.filter(f => f.life > 0.03)
+  for (const f of flecks) {
+    f.life *= 0.9
+    f.x += f.vx
+    f.y += f.vy
+    wctx.fillStyle = `rgba(232,249,255,${0.85 * f.life})`
+    wctx.fillRect(f.x, f.y, f.r, f.r)
+  }
+  wctx.restore()
+}
+
+function loop() {
+  glow *= dragging ? 0.94 : 0.88
+  renderWipe()
+  if (glow > 0.005 || flecks.length || streaks.length) {
+    raf = requestAnimationFrame(loop)
+  } else {
+    raf = 0
+    wctx?.clearRect(0, 0, ww, wh)
+  }
+}
+
+function kick(x: number, speed: number, dir: number) {
+  if (reduced.value === 'reduce') return
+  glow = Math.min(1, glow + 0.18 + Math.min(0.5, speed * 0.05))
+  spawn(x, speed, dir)
+  if (!raf) raf = requestAnimationFrame(loop)
+}
+
+/* ---------- csúszka ---------- */
 function setPos(pct: number) {
   pos.value = Math.min(98, Math.max(2, pct))
 }
@@ -18,11 +142,20 @@ function fromEvent(e: PointerEvent) {
   const el = frame.value
   if (!el) return
   const r = el.getBoundingClientRect()
-  setPos(((e.clientX - r.left) / r.width) * 100)
+  const px = e.clientX - r.left
+  setPos((px / r.width) * 100)
+
+  if (lastX !== null) {
+    const d = px - lastX
+    if (Math.abs(d) > 0.4) kick(px, Math.abs(d), Math.sign(d))
+  }
+  lastX = px
 }
 
 function onDown(e: PointerEvent) {
   dragging = true
+  active.value = true
+  lastX = null
   frame.value?.setPointerCapture(e.pointerId)
   fromEvent(e)
   e.preventDefault()
@@ -32,13 +165,21 @@ function onMove(e: PointerEvent) {
 }
 function onUp() {
   dragging = false
+  active.value = false
+  lastX = null
 }
 function onKey(e: KeyboardEvent) {
-  if (e.key === 'ArrowLeft') { setPos(pos.value - 4); e.preventDefault() }
-  if (e.key === 'ArrowRight') { setPos(pos.value + 4); e.preventDefault() }
+  const step = e.key === 'ArrowLeft' ? -4 : e.key === 'ArrowRight' ? 4 : 0
+  if (!step) return
+  e.preventDefault()
+  setPos(pos.value + step)
+  const el = frame.value
+  if (el) kick((pos.value / 100) * el.clientWidth, 6, Math.sign(step))
 }
 
+/* ---------- fotó nélküli tartalék ---------- */
 function render() {
+  fitWipe()
   if (hasPhotos.value) return
   if (cvBefore.value) {
     const b = fitCanvas(cvBefore.value)
@@ -54,6 +195,8 @@ onMounted(() => {
   render()
   useEventListener(window, 'resize', useDebounceFn(render, 160))
 })
+
+onBeforeUnmount(() => cancelAnimationFrame(raf))
 </script>
 
 <template>
@@ -61,6 +204,7 @@ onMounted(() => {
     <div
       ref="frame"
       class="frame ba-frame"
+      :class="{ active }"
       :style="{ '--pos': pos + '%' }"
       @pointerdown="onDown"
       @pointermove="onMove"
@@ -96,6 +240,8 @@ onMounted(() => {
           <canvas ref="cvBefore" aria-label="Kezeletlen lakk: a lámpa körül pókhálószerű swirl-karcok" />
         </div>
       </template>
+
+      <canvas ref="wipe" class="wipe" aria-hidden="true" />
 
       <span class="ba-lab l">Előtte</span>
       <span class="ba-lab r">Utána</span>
@@ -146,6 +292,12 @@ canvas, .shot {
   clip-path: inset(0 calc(100% - var(--pos)) 0 0);
 }
 
+.wipe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .ba-handle {
   position: absolute;
   top: 0;
@@ -159,6 +311,10 @@ canvas, .shot {
     rgba(214, 235, 244, 0.15)
   );
   transform: translateX(-0.5px);
+  transition: box-shadow 0.25s;
+}
+.ba-frame.active .ba-handle {
+  box-shadow: 0 0 14px 2px rgba(190, 228, 246, 0.5);
 }
 
 .ba-grip {
@@ -177,6 +333,11 @@ canvas, .shot {
   color: var(--spec);
   font-family: var(--mono);
   font-size: 0.8rem;
+  transition: scale 0.22s cubic-bezier(0.22, 0.61, 0.36, 1), border-color 0.22s;
+}
+.ba-frame.active .ba-grip {
+  scale: 1.12;
+  border-color: rgba(214, 235, 244, 0.9);
 }
 
 /* A fotó teteje világos (műhelyfal, lámpák), ezért a felirat sötét alapot

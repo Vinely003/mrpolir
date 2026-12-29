@@ -34,15 +34,19 @@ function seeded(seed: number) {
 function build() {
   const small = w < 760
   const rf = seeded(8821)
-  flake = Array.from({ length: small ? 220 : 460 }, () => ({
+  flake = Array.from({ length: small ? 340 : 700 }, () => ({
     x: rf(), y: rf(), s: rf(), r: rf() < 0.12 ? 1.5 : 1,
   }))
   const rs = seeded(4417)
-  swirl = Array.from({ length: small ? 120 : 240 }, () => ({
+  // Rövid, kicsi ívek: a swirl-karc apró és sűrű. Nagy, hosszú ívekből
+  // gyűrűk lennének, azok vízfoltnak néznének ki, nem karcnak.
+  // Közepes sugár, de RÖVID ív: a hosszú ívből teljes gyűrű lesz, ami
+  // vízfoltnak néz ki. A swirl-karc rövid, íves, sűrű.
+  swirl = Array.from({ length: small ? 340 : 720 }, () => ({
     x: rs(), y: rs(),
-    r: 6 + rs() * 26,
+    r: 5 + rs() * 21,
     a0: rs() * 6.283,
-    len: 0.9 + rs() * 2.4,
+    len: 0.45 + rs() * 1.05,
     a: 0.4 + rs() * 0.6,
   }))
 }
@@ -91,8 +95,8 @@ function render(ts = 0) {
     if (sy > h + 40) continue
     const depth = sy - ly
     if (depth < 0) continue
-    const ramp = Math.min(1, depth / 260)
-    const a = 0.034 * ramp * s.a
+    const ramp = Math.min(1, depth / 90)
+    const a = 0.105 * ramp * s.a
     if (a < 0.004) continue
     ctx.strokeStyle = `rgba(198,222,236,${a})`
     ctx.beginPath()
@@ -101,16 +105,36 @@ function render(ts = 0) {
   }
   ctx.restore()
 
+  // Tompa fátyol a sáv alatt — a még kezeletlen felület. Fölötte semmi:
+  // ott a lakk már tiszta.
+  ctx.save()
+  const haze = ctx.createLinearGradient(0, ly, 0, Math.min(h, ly + h * 0.55))
+  haze.addColorStop(0, 'rgba(150,176,196,0)')
+  haze.addColorStop(0.3, 'rgba(150,176,196,0.028)')
+  haze.addColorStop(1, 'rgba(150,176,196,0.04)')
+  ctx.fillStyle = haze
+  ctx.fillRect(0, ly, w, h - ly)
+  ctx.restore()
+
   // A fénysáv maga.
   ctx.save()
   ctx.globalCompositeOperation = 'lighter'
   const band = ctx.createLinearGradient(0, ly - h * 0.2, 0, ly + h * 0.14)
   band.addColorStop(0, 'rgba(142,186,210,0)')
-  band.addColorStop(0.58, 'rgba(176,214,234,0.055)')
-  band.addColorStop(0.72, 'rgba(206,234,247,0.085)')
+  band.addColorStop(0.5, 'rgba(176,214,234,0.075)')
+  band.addColorStop(0.78, 'rgba(206,234,247,0.14)')
+  band.addColorStop(0.92, 'rgba(226,246,255,0.1)')
   band.addColorStop(1, 'rgba(142,186,210,0)')
   ctx.fillStyle = band
   ctx.fillRect(0, ly - h * 0.2, w, h * 0.34)
+
+  // A polírozó él: vékony, fényes vonal a tiszta és a karcos rész határán.
+  const edge = ctx.createLinearGradient(0, ly - 2, 0, ly + 3)
+  edge.addColorStop(0, 'rgba(226,246,255,0)')
+  edge.addColorStop(0.5, 'rgba(232,250,255,0.1)')
+  edge.addColorStop(1, 'rgba(226,246,255,0)')
+  ctx.fillStyle = edge
+  ctx.fillRect(0, ly - 2, w, 5)
 
   // Vízszintes csillanás, ami lassan végigfut a sávon — él akkor is, ha áll a lap.
   const gx = ((t * 0.08) % 1.4 - 0.2) * w
