@@ -67,10 +67,12 @@ onMounted(() => {
       @pointerup="onUp"
       @pointercancel="onUp"
     >
+      <!-- A .ba-top réteg a csúszkától BALRA látszik, ezért abba kerül az
+           „előtte" kép: így a bal oldali felirat azt címkézi, ami ott van. -->
       <template v-if="hasPhotos">
         <NuxtImg
-          :src="work.before!"
-          :alt="`${work.car} — polírozás előtt, fényvizsgáló lámpa alatt`"
+          :src="work.after!"
+          :alt="`${work.car} — ${work.job} után, ugyanabból a szögből`"
           sizes="100vw md:900px lg:1180px"
           format="avif"
           loading="lazy"
@@ -78,8 +80,8 @@ onMounted(() => {
         />
         <div class="ba-top">
           <NuxtImg
-            :src="work.after!"
-            :alt="`${work.car} — ${work.job} után, ugyanabból a szögből`"
+            :src="work.before!"
+            :alt="`${work.car} — ${work.job} előtt`"
             sizes="100vw md:900px lg:1180px"
             format="avif"
             loading="lazy"
@@ -89,9 +91,9 @@ onMounted(() => {
       </template>
 
       <template v-else>
-        <canvas ref="cvBefore" aria-label="Kezeletlen lakk: a lámpa körül pókhálószerű swirl-karcok" />
+        <canvas ref="cvAfter" aria-label="Korrekció utáni lakk: éles lámpatükröződés, karcmentes felület" />
         <div class="ba-top">
-          <canvas ref="cvAfter" aria-label="Korrekció utáni lakk: éles lámpatükröződés, karcmentes felület" />
+          <canvas ref="cvBefore" aria-label="Kezeletlen lakk: a lámpa körül pókhálószerű swirl-karcok" />
         </div>
       </template>
 
