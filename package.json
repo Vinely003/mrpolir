@@ -1,0 +1,23 @@
+{
+  "name": "mrpolir",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.48",
+    "vue-router": "^4.5.1"
+  },
+  "devDependencies": {
+    "@nuxt/fonts": "^1.2.2",
+    "@nuxt/image": "^2.2.1",
+    "@nuxtjs/seo": "^5.3.16",
+    "@vueuse/nuxt": "^15.1.0"
+  }
+}

@@ -1,0 +1,36 @@
+:root {
+  color-scheme: dark;
+
+  --pitch: #07080a;
+  --deep: #0b0d11;
+  --panel: #101318;
+  --panel-2: #161a21;
+  --line: #242934;
+  --line-soft: #171b22;
+
+  --ink: #eef1f5;
+  --ink-2: #bac0ca;
+  --muted: #848b97;
+
+  --spec: #d6ebf4;
+  --spec-dim: #7fa8ba;
+  --brass: #c79a4e;
+  --brass-dim: #8a6b35;
+
+  --display: 'Archivo VF', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+
+  --wrap: 1180px;
+  --gutter: 24px;
+
+  --rail-x: 5px;
+  --rail-gap: clamp(26px, 4.5vw, 40px);
+}
+
+@media (max-width: 560px) {
+  :root { --gutter: 18px; }
+}
+@media (max-width: 380px) {
+  :root { --gutter: 16px; }
+}
