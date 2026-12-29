@@ -12,12 +12,12 @@
   "dependencies": {
     "nuxt": "^4.7.1",
     "vue": "^3.5.48",
-    "vue-router": "^4.5.1"
+    "vue-router": "^5.7.7"
   },
   "devDependencies": {
     "@nuxt/fonts": "^1.2.2",
     "@nuxt/image": "^2.2.1",
-    "@nuxtjs/seo": "^5.3.16",
+    "@nuxtjs/seo": "^6.2.1",
     "@vueuse/nuxt": "^15.1.0"
   }
 }
