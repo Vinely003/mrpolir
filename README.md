@@ -14,6 +14,26 @@ npm run preview    # a legenerált oldal kipróbálása
 A `npm run generate` kimenete egy mappányi HTML, CSS, JS és kép. Ez tölthető
 fel bárhová — nincs mögötte futó szerver, nincs adatbázis, nincs mit feltörni.
 
+## Közzététel — GitHub Pages
+
+Az oldal a `https://vinely003.github.io/mrpolir` címen jelenik meg. A
+`.github/workflows/deploy.yml` minden `main`-re érkező push után lefordítja és
+kirakja; kézzel semmit nem kell feltölteni.
+
+**Egyszeri teendő a GitHub felületén:** Settings → Pages → Source: *GitHub
+Actions*. Enélkül a workflow hibára fut.
+
+Almappából szolgál ki, ezért a `baseURL` `/mrpolir/`. Saját domainre váltáskor
+(pl. mrpolir.hu) két környezeti változó állítja át, kódot nem kell írni:
+
+```
+NUXT_APP_BASE_URL=/
+NUXT_SITE_URL=https://mrpolir.hu
+```
+
+Ilyenkor a `nuxt.config.ts`-ből a `robots.robotsTxt: false` sor is törölhető:
+almappás kiszolgálásnál nem lehet robots.txt-t generálni, saját domainen igen.
+
 ## Mit hol találsz
 
 | Mit akarsz átírni | Hol |
